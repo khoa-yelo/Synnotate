@@ -1,4 +1,5 @@
 # Synnotate
+**[Read the paper](https://psb.stanford.edu/psb-online/proceedings/psb27/hoang_k.pdf)**
 
 **Genomic-context annotation of the prokaryotic and viral dark proteome.**
 
