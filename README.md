@@ -1,6 +1,8 @@
 # Synnotate
 **[Read the paper](https://psb.stanford.edu/psb-online/proceedings/psb27/hoang_k.pdf)**
 
+Code is being updated (hang tight)
+
 **Genomic-context annotation of the prokaryotic and viral dark proteome.**
 
 Synnotate is an interpretable framework for annotating uncharacterized microbial and viral proteins
