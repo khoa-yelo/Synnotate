@@ -45,7 +45,9 @@ agrees with it.
 `demo.synnotate.tsv` has one row per gene, including the already-named ones — Synnotate predicts
 every gene, so you can see where it agrees with the existing annotation and where it does not. In
 this window it reproduces the ribosomal proteins, MraZ, RsmH, FtsL and ZapE at high confidence, and
-most of its disagreements are low-confidence. Not all of them: `cds-WP_415390932.1`, annotated as a
+most of its disagreements are low-confidence. Two are not. One is a sharpening rather than an error
+(`S1C family serine protease` → `outer membrane-stress sensor serine endopeptidase DegS`, 0.92 —
+DegS *is* an S1C peptidase). The other is simply wrong: `cds-WP_415390932.1`, annotated as a
 ubiquinol-cytochrome c reductase iron-sulfur subunit, is also called SspA, at 0.83. A confident
 prediction on a gene that already has a good name is a sign to trust the name, not the prediction —
 the model is trained to fill gaps, not to audit annotations.
