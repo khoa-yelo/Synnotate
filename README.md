@@ -98,6 +98,12 @@ dcw_03   UNKNOWN     cell division protein FtsL  0.77        0.91            0.6
 Only the blanked gene is shown here; `demo.synnotate.tsv` has one row per gene. The remaining 12
 genes carry real product strings, which Synnotate matches onto its vocabulary to build the context.
 
+`examples/phage/` holds the same demonstration on a **real** phage genome (*Escherichia* phage Nova,
+GenBank QB392030.1, deposited after the model's training corpus) with its endolysin blanked;
+Synnotate recovers it at confidence 0.96 / trusted 0.99 from the two flanking holins. See
+[examples/phage/README.md](examples/phage/README.md), which also reports how the model does on the
+other 38 genes of that genome.
+
 ## Usage
 
 ```bash
@@ -129,6 +135,28 @@ model can run. Four sources are supported:
 already annotated, and eggNOG-mapper otherwise. Phage mode uses Pharokka's own gene calls, so
 `--gff` is ignored unless `--annotations` is also given.
 
+### Checking how well your annotations map
+
+Synnotate reads neighbours through a *standardized* vocabulary, so a product string only counts as
+context if it matches a vocabulary label. Different annotation pipelines word the same function
+differently, and an unmatched name is silently treated as `OTHER` (named, off-vocabulary) or
+`UNKNOWN` (dark). `synnotate map-annotations` measures that before you annotate:
+
+```bash
+synnotate map-annotations annotations.gff --type prokaryote --bundle ./synnotate_db --out mapchk
+```
+
+It reports what fraction of genes the model will actually see, and writes `mapchk.mapping.tsv`
+(feed back with `--annotations`) plus `mapchk.unmapped.tsv` (unmatched strings with ranked
+suggestions to curate). The effect is large: on one phage genome, Pharokka's own wording mapped
+38/66 genes (57.6%), while the same genome's GenBank wording mapped 24/66 (36.4%) — the rest being
+synonyms such as `major capsid protein` for the vocabulary's `major head protein`.
+
+Only the strict tiers (`exact`, `canonical`, `identifier`) are applied automatically, because they
+are the rule the model was trained under; `gene_symbol` and `fuzzy` are reported as suggestions and
+applied only with `--accept`. See [docs/mapping.md](docs/mapping.md) for the tiers and the
+recommended measure → curate → re-run workflow.
+
 Install eggNOG-mapper once, if you need the sequence-only prokaryote path:
 
 ```bash
@@ -140,9 +168,13 @@ Install Pharokka once, if you annotate phages (see the
 [Pharokka docs](https://github.com/gbouras13/pharokka) for database options):
 
 ```bash
-mamba install -c bioconda pharokka
-install_databases.py -o pharokka_db
+mamba install -c bioconda pharokka "mmseqs2=17.b804f"
+pharokka install -o pharokka_db      # Pharokka < 1.10: install_databases.py -o pharokka_db
 ```
+
+The MMseqs2 pin matters: Pharokka 1.10.1 recognizes MMseqs2 major versions 13–18 only, and bioconda
+currently resolves to v20, which makes every Pharokka run abort with an `UnboundLocalError` on
+`mmseqs_major_version`.
 
 ## Output
 
@@ -187,6 +219,12 @@ conserved *dcw* context that identifies the blanked gene.
 | `--gff-out FILE` | also write an annotated GFF |
 | `--threads N` | threads for the external annotation backend (default 16) |
 | `--device {auto,cpu,cuda}` | inference device (default `auto`) |
+| `--pharokka-db DIR` | Pharokka database directory (phage); also `$PHAROKKA_DB` |
+| `--eggnog-db DIR` | eggNOG-mapper data directory; also `$EGGNOG_DATA_DIR` |
+| `--accept {strict,gene_symbol,fuzzy}` | also apply the relaxed matching tiers (default `strict`) |
+
+`synnotate map-annotations <input> --type ... [--out PREFIX] [--accept ...] [--top-k N]` reports and
+exports the annotation-to-vocabulary mapping; see [docs/mapping.md](docs/mapping.md).
 
 ## Hardware
 

@@ -68,6 +68,8 @@ def read_gff(gff, fasta=None):
       none. NCBI/RefSeq GFFs carry a `gene` AND a `CDS` line for every locus; reading both
       put every gene into the neighbourhood twice (the unnamed `gene` copy counted as dark).
     * Attribute values are URL-decoded (NCBI writes `%2C` for ',' and `%3B` for ';').
+    * Every attribute is kept on `Gene.extra`, so downstream code can use `gene=`, `db_xref=`,
+      `eC_number=` and friends (see `vocabmap`) and not only `product=`.
     * If `fasta` is given, each CDS is translated from the genome (bacterial code 11) so that
       sequence-based backends (eggNOG-mapper) get real proteins; otherwise proteins stay empty.
     """
@@ -87,7 +89,7 @@ def read_gff(gff, fasta=None):
             gid = attrs.get("ID") or attrs.get("locus_tag") or f"{f[0]}_{f[3]}"
             by_type[f[2]].append(Gene(gene_id=gid, contig=f[0], start=int(f[3]), end=int(f[4]),
                                       strand=f[6] if f[6] in "+-" else "+",
-                                      product=attrs.get("product", "")))
+                                      product=attrs.get("product", ""), extra=attrs))
     genes = by_type["CDS"] or by_type["gene"]
     genes.sort(key=lambda x: (x.contig, x.start, x.end))
     if fasta:

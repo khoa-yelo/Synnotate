@@ -22,6 +22,31 @@ Fixes found by installing and running Synnotate from scratch as a new user.
 - Silenced PyTorch's "nested tensors are in prototype stage" warning (same numbers).
 - `pyproject.toml` uses the SPDX `license = "MIT"` form. The old table form is deprecated, and
   setuptools stops building it after 2027-02-18.
+- **New: `synnotate map-annotations`.** Reports how much of a GFF or annotation table actually maps
+  onto the model's standardized vocabulary, and writes a `mapping.tsv` (feed back with
+  `--annotations`) plus an `unmapped.tsv` of unmatched strings with ranked suggestions. Matching is
+  tiered — `exact`, `canonical` and `identifier` (KO/Pfam/PHROG/EC/COG from GFF attributes) are
+  applied automatically because they are the rule the corpus was labelled under, while
+  `gene_symbol` and `fuzzy` (canonical-token similarity, never edit distance) are suggestions unless
+  `--accept` is given. Measured need: on one phage genome, Pharokka wording mapped 38/66 genes and
+  the same genome's GenBank wording only 24/66. See `docs/mapping.md`.
+- **A string that IS a vocabulary label now maps to that label.** `_product_matcher` lacked
+  `naming.match_label`'s first step, so such a string was demoted to `OTHER` whenever its canonical
+  form collides with another label (485/7,688 prokaryote and 14/573 phage labels, e.g.
+  `2OG-Fe(II) oxygenase` vs `2OG-Fe(II) oxygenase family protein`).
+- **`--pharokka-db` / `--eggnog-db`** (with `$PHAROKKA_DB` / `$EGGNOG_DATA_DIR` fallbacks). Neither
+  shipped bundle sets a database path, so the phage path previously failed for anyone whose Pharokka
+  databases were not in the default location, and a failing Pharokka now reports its own error
+  instead of a traceback.
+- `read_gff` now keeps all GFF attributes on `Gene.extra` (previously only `product=` survived), so
+  `gene=`, `db_xref=`, `eC_number=` and `inference=` are available to the identifier tiers.
+- **New phage example** (`examples/phage/`): *Escherichia* phage Nova (GenBank QB392030.1, 44.3 kb,
+  66 CDS, deposited after the training corpus) with its endolysin blanked. Synnotate recovers it at
+  confidence 0.96 / synteny 1.00 / trusted 0.99 from the flanking holins. Ships the genome plus
+  Pharokka-derived GFF and vocabulary-mapped annotations, so it runs with no external tool, and the
+  README records leave-one-out performance over the genome's other genes (top-1 16/39).
+- Pharokka install documented with an `mmseqs2` pin: Pharokka 1.10.1 recognizes MMseqs2 13–18 and
+  bioconda currently resolves to v20, which aborts every run with an `UnboundLocalError`.
 - README rewritten in a standard reference layout (Install / Quick start / Usage / Output / Options /
   Hardware / Citation), with full output-column and option tables, measured bundle sizes, download
   times, runtime and memory, Pharokka install instructions, and the demo described correctly (the
