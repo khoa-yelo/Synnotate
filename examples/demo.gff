@@ -1,14 +1,22 @@
 ##gff-version 3
-contig1	PGAP	CDS	500	1349	.	+	.	ID=dcw_01;product=division/cell wall cluster transcriptional repressor MraZ
-contig1	PGAP	CDS	1439	2288	.	+	.	ID=dcw_02;product=16S rRNA (cytosine(1402)-N(4))-methyltransferase RsmH
-contig1	PGAP	CDS	2378	3227	.	+	.	ID=dcw_03;product=hypothetical protein
-contig1	PGAP	CDS	3317	4166	.	+	.	ID=dcw_04;product=peptidoglycan D,D-transpeptidase FtsI family protein
-contig1	PGAP	CDS	4256	5105	.	+	.	ID=dcw_05;product=UDP-N-acetylmuramoyl-tripeptide--D-alanyl-D-alanine ligase
-contig1	PGAP	CDS	5195	6044	.	+	.	ID=dcw_06;product=phospho-N-acetylmuramoyl-pentapeptide-transferase
-contig1	PGAP	CDS	6134	6983	.	+	.	ID=dcw_07;product=FtsW/RodA/SpoVE family cell cycle protein
-contig1	PGAP	CDS	7073	7922	.	+	.	ID=dcw_08;product=UDP-N-acetylglucosamine--N-acetylmuramyl-(pentapeptide) pyrophosphoryl-undecaprenol N-acetylglucosamine transferase
-contig1	PGAP	CDS	8012	8861	.	+	.	ID=dcw_09;product=UDP-N-acetylmuramate--L-alanine ligase
-contig1	PGAP	CDS	8951	9800	.	+	.	ID=dcw_10;product=D-alanine--D-alanine ligase
-contig1	PGAP	CDS	9890	10739	.	+	.	ID=dcw_11;product=cell division protein FtsQ
-contig1	PGAP	CDS	10829	11678	.	+	.	ID=dcw_12;product=cell division protein FtsA
-contig1	PGAP	CDS	11768	12617	.	+	.	ID=dcw_13;product=cell division protein FtsZ
+NZ_CP159825.1_excerpt	RefSeq	CDS	201	824	.	+	0	ID=cds-WP_415390925.1;product=ATP phosphoribosyltransferase
+NZ_CP159825.1_excerpt	RefSeq	CDS	828	2141	.	+	0	ID=cds-WP_415390926.1;product=histidinol dehydrogenase
+NZ_CP159825.1_excerpt	RefSeq	CDS	2195	3262	.	+	0	ID=cds-WP_415390927.1;product=histidinol-phosphate transaminase
+NZ_CP159825.1_excerpt	RefSeq	CDS	3303	4433	.	-	0	ID=cds-WP_415390928.1;product=S1C family serine protease
+NZ_CP159825.1_excerpt	RefSeq	CDS	4522	5043	.	-	0	ID=cds-WP_415390929.1;product=YhcB family protein
+NZ_CP159825.1_excerpt	RefSeq	CDS	5290	6411	.	+	0	ID=cds-WP_415391430.1;product=cell division protein ZapE
+NZ_CP159825.1_excerpt	RefSeq	CDS	6577	7005	.	+	0	ID=cds-WP_415390930.1;product=50S ribosomal protein L13
+NZ_CP159825.1_excerpt	RefSeq	CDS	7019	7411	.	+	0	ID=cds-WP_415390931.1;product=30S ribosomal protein S9
+NZ_CP159825.1_excerpt	RefSeq	CDS	7646	8248	.	+	0	ID=cds-WP_415390932.1;product=ubiquinol-cytochrome c reductase iron-sulfur subunit
+NZ_CP159825.1_excerpt	RefSeq	CDS	8248	10281	.	+	0	ID=cds-WP_415390933.1;product=ubiquinol-cytochrome c reductase
+NZ_CP159825.1_excerpt	RefSeq	CDS	10343	10972	.	+	0	ID=cds-WP_415390934.1;product=glutathione S-transferase N-terminal domain-containing protein
+NZ_CP159825.1_excerpt	RefSeq	CDS	11029	11466	.	+	0	ID=cds-WP_415390935.1;product=ClpXP protease specificity-enhancing factor
+NZ_CP159825.1_excerpt	RefSeq	CDS	11478	12656	.	+	0	ID=cds-WP_415390936.1;product=acetyl-CoA C-acyltransferase
+NZ_CP159825.1_excerpt	RefSeq	CDS	12713	13285	.	-	0	ID=cds-WP_415390937.1;product=BON domain-containing protein
+NZ_CP159825.1_excerpt	RefSeq	CDS	13285	13869	.	-	0	ID=cds-WP_415390938.1;product=SIS domain-containing protein
+NZ_CP159825.1_excerpt	RefSeq	CDS	14027	15223	.	-	0	ID=cds-WP_415390939.1;product=penicillin-binding protein activator
+NZ_CP159825.1_excerpt	RefSeq	CDS	15238	16074	.	+	0	ID=cds-WP_415390940.1;product=16S rRNA (cytidine(1402)-2'-O)-methyltransferase
+NZ_CP159825.1_excerpt	RefSeq	CDS	16908	17363	.	+	0	ID=cds-WP_415390941.1;product=division/cell wall cluster transcriptional repressor MraZ
+NZ_CP159825.1_excerpt	RefSeq	CDS	17374	18309	.	+	0	ID=cds-WP_415390942.1;product=16S rRNA (cytosine(1402)-N(4))-methyltransferase RsmH
+NZ_CP159825.1_excerpt	RefSeq	CDS	18333	18611	.	+	0	ID=cds-WP_415390943.1;product=cell division protein FtsL
+NZ_CP159825.1_excerpt	RefSeq	CDS	18644	20413	.	+	0	ID=cds-WP_415390944.1;product=peptidoglycan D,D-transpeptidase FtsI family protein
