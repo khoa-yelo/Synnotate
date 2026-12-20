@@ -59,25 +59,28 @@ skips a bundle that is already installed.
 
 ## Quick start
 
-The repository includes a small example: a bacterial division/cell-wall (*dcw*) gene cluster of 13
-CDS in which one gene, *ftsL*, has been blanked to `product=hypothetical protein`. Synnotate
-recovers it from the neighbourhood alone.
+`examples/` holds a 21-gene window of the *Porticoccus* sp. Uisw_050_02 chromosome (RefSeq
+GCF_047729555.1) with RefSeq's own annotations. One gene in it, `cds-WP_415390934.1`, has no usable
+product name: RefSeq calls it a *glutathione S-transferase N-terminal domain-containing protein*, a
+fold rather than a function. Synnotate names it from its neighbours.
 
 ```bash
 synnotate annotate examples/demo.fna --type prokaryote --bundle ./synnotate_db \
-    --gff examples/demo.gff --interpret --out demo
+    --gff examples/demo.gff --backend gff --interpret --out demo
 ```
 
 ```
-gene_id  annotation  prediction                  confidence  confidence_raw  synteny_support  trusted
-dcw_03   UNKNOWN     cell division protein FtsL  0.77        0.91            0.65             0.95
+gene_id             annotation  prediction                        confidence  confidence_raw  synteny_support  trusted
+cds-WP_415390934.1  UNKNOWN     stringent starvation protein SspA  0.9992      1.00            0.78             0.99
 ```
 
-Only the blanked gene is shown here; `demo.synnotate.tsv` has one row per gene. The remaining 12
-genes carry product strings, which Synnotate matches onto its vocabulary to build the context.
+The call is driven by the gene immediately downstream, SspB (`ClpXP protease specificity-enhancing
+factor`): *sspA* and *sspB* lie in one operon, and SspA itself has a glutathione-S-transferase fold,
+so the prediction both fits the context and agrees with the domain RefSeq detected. Only the target
+row is shown here; `demo.synnotate.tsv` has one row per gene.
 
-[`examples/phage/`](examples/phage/README.md) holds the same demonstration on a complete phage
-genome with its endolysin blanked.
+[`examples/README.md`](examples/README.md) walks through this and a phage example, where a gene with
+no PHROG hit at all is called as a superinfection-exclusion protein.
 
 ## Usage
 
@@ -175,8 +178,8 @@ With `--interpret`, each row also carries the supporting evidence:
 | `trusted` | strictest expected-accuracy tier the call clears from confidence × synteny: `0.99`, `0.95`, or blank |
 | `driving_neighbours` | the neighbours that drove the prediction, as `offset:family(contribution)` |
 
-For the example above, the driving neighbours are `-1` RsmH, `+1` FtsI, and `-2` MraZ — the
-conserved *dcw* context that identifies the blanked gene.
+For the example above, `driving_neighbours` reads `+1:ClpXP protease specificity-enhancing
+factor(3.63);-2:ubiquinol-cytochrome c reductase iron-sulfur subunit(3.50);-1:OTHER(3.32)`.
 
 ## Options
 

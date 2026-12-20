@@ -40,18 +40,21 @@ Fixes found by installing and running Synnotate from scratch as a new user.
   instead of a traceback.
 - `read_gff` now keeps all GFF attributes on `Gene.extra` (previously only `product=` survived), so
   `gene=`, `db_xref=`, `eC_number=` and `inference=` are available to the identifier tiers.
-- **New phage example** (`examples/phage/`): *Escherichia* phage Nova (GenBank QB392030.1, 44.3 kb,
-  66 CDS, deposited after the training corpus) with its endolysin blanked. Synnotate recovers it at
-  confidence 0.96 / synteny 1.00 / trusted 0.99 from the flanking holins. Ships the genome plus
-  Pharokka-derived GFF and vocabulary-mapped annotations, so it runs with no external tool, and the
-  README records leave-one-out performance over the genome's other genes (top-1 16/39).
+- **Examples rebuilt around genes the source annotation genuinely failed to name**, instead of a
+  known gene blanked to manufacture a recovery. The bacterial example is now a 21-gene window of the
+  *Porticoccus* sp. Uisw_050_02 chromosome (RefSeq GCF_047729555.1); its target is annotated only as
+  a "glutathione S-transferase N-terminal domain-containing protein" and is called as stringent
+  starvation protein SspA (0.9992 / synteny 0.78 / trusted 0.99), driven by the adjacent SspB. A new
+  phage example adds *Escherichia* phage Nova (GenBank QB392030.1, 44.3 kb, 66 CDS, deposited after
+  the training corpus), of whose genes 27 have no PHROG hit; the most confident is called as a Cor
+  superinfection exclusion protein (0.9884 / trusted 0.95). Both ship annotations, so they run with
+  no external tool, and both example walkthroughs now live in a single `examples/README.md`.
 - Pharokka install documented with an `mmseqs2` pin: Pharokka 1.10.1 recognizes MMseqs2 13–18 and
   bioconda currently resolves to v20, which aborts every run with an `UnboundLocalError`.
 - README rewritten in a standard reference layout (Install / Quick start / Usage / Output / Options /
-  Hardware / Citation), with full output-column and option tables, measured bundle sizes, download
-  times, runtime and memory, Pharokka install instructions, and the demo described correctly (the
-  *dcw* cluster, not ribosomal proteins). The documented driving neighbours of the example now match
-  what the tool prints (`-1` RsmH, `+1` FtsI, `-2` MraZ).
+  Hardware / Citation), with full output-column and option tables, bundle sizes, memory
+  requirements, Pharokka install instructions, and documented driving neighbours that match what the
+  tool actually prints.
 
 ## 0.2.0 (2026-08-02)
 
