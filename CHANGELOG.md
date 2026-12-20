@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.2.1 (unreleased)
+
+Fixes found by installing and running Synnotate from scratch as a new user.
+
+- **`environment.yml` builds again.** The `--no-deps` entry in its `pip:` section is rejected by pip
+  ("Invalid requirement: --no-deps"), so the environment never got Synnotate. It now holds only the
+  dependencies, and Synnotate is installed with a separate `pip install --no-deps synnotate`.
+- **Gene-callers are core dependencies.** `pyrodigal` (prokaryote) and `pyrodigal-gv` (phage) are now
+  installed by a plain `pip install synnotate`. Before, FASTA-only input failed unless you had
+  installed the `[genecall]` extra, and `pyrodigal-gv` was not listed anywhere. `[genecall]` is kept
+  as an empty alias.
+- **GFF parsing.** Reads `CDS` features only (falling back to `gene` when there are no CDS), so
+  NCBI/RefSeq GFFs, which have a `gene` and a `CDS` line for each locus, no longer put every gene in
+  the neighbourhood twice. Attribute values are URL-decoded (`%2C` → `,`), parsing stops at an
+  embedded `##FASTA` section, and CDS are translated from the genome FASTA so eggNOG-mapper
+  receives proteins when you pass `--gff`.
+- **Phage mode.** No longer runs gene-calling that Pharokka then discards. Prints a note that `--gff`
+  is ignored unless you also pass `--annotations`, and exits with installation instructions instead of
+  a traceback when Pharokka is not installed.
+- Silenced PyTorch's "nested tensors are in prototype stage" warning (same numbers).
+- `pyproject.toml` uses the SPDX `license = "MIT"` form. The old table form is deprecated, and
+  setuptools stops building it after 2027-02-18.
+- README: install-size, memory, and time requirements; Pharokka install instructions; demo described
+  correctly (dcw cluster, not ribosomal proteins); expected-output tables match.
+
 ## 0.2.0 (2026-08-02)
 
 Calibrated, trusted-region release on the v3 dim-384 models.

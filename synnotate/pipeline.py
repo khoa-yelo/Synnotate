@@ -76,7 +76,14 @@ def annotate_pharokka(genome_fasta, workdir, db=None, threads=8, pharokka="pharo
     out = os.path.join(workdir, "pharokka"); os.makedirs(out, exist_ok=True)
     cmd = pharokka.split() + ["run", "-i", genome_fasta, "-o", out, "-t", str(threads), "--fast", "-f"]
     if db: cmd += ["-d", db]
-    subprocess.run(cmd, check=True)
+    try:
+        subprocess.run(cmd, check=True)
+    except FileNotFoundError:
+        raise SystemExit(
+            f"[synnotate] Pharokka ('{pharokka}') not found on PATH — the phage path needs it to\n"
+            "  call genes and assign PHROG families. Install it (conda: `mamba install -c bioconda\n"
+            "  pharokka`) and its databases (`install_databases.py`, see the Pharokka docs), or skip\n"
+            "  Pharokka by giving your own `gene_id<TAB>function` table with --annotations.")
     tsv = os.path.join(out, "pharokka_cds_final_merged_output.tsv")
     import csv
     from synnotate.genecall import Gene
@@ -172,8 +179,17 @@ def run(fasta, bundle, gff=None, annotations=None, interpret=False, k=5, device=
         workdir="synnotate_work", threads=16, phage=False, backend="auto"):
     import torch
     os.makedirs(workdir, exist_ok=True)
-    genes = genecall.read_gff(gff) if gff else genecall.call_genes(fasta, phage=phage)
-    prot = genecall.write_proteins(genes, os.path.join(workdir, "proteins.faa"))
+    if phage and not annotations:
+        # Pharokka does its own gene-calling below, so don't call genes here (that needed
+        # pyrodigal-gv for nothing) and say so if the user passed a GFF we are not going to use.
+        if gff:
+            print("[synnotate] note: phage mode re-calls genes with Pharokka, so --gff is ignored "
+                  "(use --gff together with --annotations to keep your own gene calls)", flush=True)
+        genes = []
+    else:
+        genes = genecall.read_gff(gff, fasta) if gff else genecall.call_genes(fasta, phage=phage)
+        genecall.write_proteins(genes, os.path.join(workdir, "proteins.faa"))
+    prot = os.path.join(workdir, "proteins.faa")
     # --- context families: pick the backend that fills each neighbour's family token ---
     if annotations:                                       # explicit gene_id -> family TSV
         families = annotate_from_tsv(genes, annotations)

@@ -62,23 +62,53 @@ def call_genes(fasta, phage=False):
 
 
 def read_gff(gff, fasta=None):
-    """Parse CDS features from a GFF3 (coordinates + strand + ID). Proteins are left empty unless a
-    matching FASTA of translations is supplied separately by the caller."""
-    genes = []
+    """Parse CDS features from a GFF3 (coordinates + strand + ID + product).
+
+    * Uses `CDS` features when the file has any, and falls back to `gene` features only if it has
+      none. NCBI/RefSeq GFFs carry a `gene` AND a `CDS` line for every locus; reading both
+      put every gene into the neighbourhood twice (the unnamed `gene` copy counted as dark).
+    * Attribute values are URL-decoded (NCBI writes `%2C` for ',' and `%3B` for ';').
+    * If `fasta` is given, each CDS is translated from the genome (bacterial code 11) so that
+      sequence-based backends (eggNOG-mapper) get real proteins; otherwise proteins stay empty.
+    """
+    from urllib.parse import unquote
+    by_type = {"CDS": [], "gene": []}
     with _open(gff) as fh:
         for line in fh:
+            if line.startswith("##FASTA"):
+                break                                   # embedded sequence section (Prokka/Bakta)
             if not line.strip() or line[0] == "#":
                 continue
             f = line.rstrip("\n").split("\t")
-            if len(f) < 9 or f[2] not in ("CDS", "gene"):
+            if len(f) < 9 or f[2] not in by_type:
                 continue
-            attrs = dict(kv.split("=", 1) for kv in f[8].split(";") if "=" in kv)
+            attrs = {k: unquote(v) for k, v in
+                     (kv.split("=", 1) for kv in f[8].split(";") if "=" in kv)}
             gid = attrs.get("ID") or attrs.get("locus_tag") or f"{f[0]}_{f[3]}"
-            genes.append(Gene(gene_id=gid, contig=f[0], start=int(f[3]), end=int(f[4]),
-                              strand=f[6] if f[6] in "+-" else "+",
-                              product=attrs.get("product", "")))
+            by_type[f[2]].append(Gene(gene_id=gid, contig=f[0], start=int(f[3]), end=int(f[4]),
+                                      strand=f[6] if f[6] in "+-" else "+",
+                                      product=attrs.get("product", "")))
+    genes = by_type["CDS"] or by_type["gene"]
     genes.sort(key=lambda x: (x.contig, x.start, x.end))
+    if fasta:
+        _translate_from_fasta(genes, fasta)
     return genes
+
+
+def _translate_from_fasta(genes, fasta):
+    """Fill Gene.protein by translating each CDS from the genome FASTA (code 11, stop trimmed).
+    Genes on contigs absent from the FASTA are left without a protein."""
+    from Bio.Seq import Seq
+    seqs = dict(read_fasta(fasta))
+    for g in genes:
+        s = seqs.get(g.contig)
+        if s is None:
+            continue
+        nt = Seq(s[g.start - 1:g.end])
+        if g.strand == "-":
+            nt = nt.reverse_complement()
+        nt = nt[:len(nt) - len(nt) % 3]
+        g.protein = str(nt.translate(table=11)).rstrip("*")
 
 
 def write_proteins(genes, path):

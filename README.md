@@ -34,12 +34,13 @@ compiler-toolchain issues. Create a ready-to-use environment from the provided f
 ```bash
 conda env create -f environment.yml      # or: mamba env create -f environment.yml
 conda activate synnotate
+pip install --no-deps synnotate          # Synnotate itself; its dependencies came from conda above
 ```
 
 or into an existing environment:
 
 ```bash
-conda install -c conda-forge -c bioconda python=3.11 numpy pandas pyarrow pytorch faiss-cpu biopython pyrodigal
+conda install -c conda-forge -c bioconda python=3.11 numpy pandas pyarrow pytorch faiss-cpu biopython pyrodigal pyrodigal-gv
 pip install --no-deps synnotate
 ```
 
@@ -53,10 +54,26 @@ synnotate setup --type prokaryote --dir ./synnotate_db
 
 You point to that folder with `--bundle ./synnotate_db` whenever you annotate.
 
+### Disk, memory, and time
+
+The prokaryote bundle is large because it includes the full retrieval index used by `--interpret`:
+
+| Bundle | Download | On disk | RAM for `--interpret` |
+|---|---|---|---|
+| `prokaryote` | 25.4 GB | 27 GB (plus ~25 GB free temporarily during setup) | ~25 GB |
+| `phage` | 0.5 GB | 0.6 GB | < 2 GB |
+
+Downloading the prokaryote bundle from Zenodo can take several hours (we measured about 3.7 h at
+~2 MB/s), so start `synnotate setup` early, ideally on a machine that will keep running. With
+`--interpret`, loading the retrieval index takes about 10–15 minutes before the first prediction.
+After that, each additional gene is fast. On a laptop with less than ~32 GB RAM, leave out
+`--interpret`.
+
 ## Try it
 
-The repository includes a tiny example: a cluster of ribosomal-protein genes with one gene hidden as
-"hypothetical protein." Synnotate works out what the hidden gene is, from its neighbours alone:
+The repository includes a tiny example: a bacterial cell-division/cell-wall (*dcw*) gene cluster with
+one gene, *ftsL*, hidden as "hypothetical protein." Synnotate works out what the hidden gene is from
+its neighbours alone:
 
 ```bash
 synnotate annotate examples/demo.fna --type prokaryote --bundle ./synnotate_db \
@@ -64,9 +81,11 @@ synnotate annotate examples/demo.fna --type prokaryote --bundle ./synnotate_db \
 ```
 
 ```
-gene_id  annotation  prediction                   confidence  synteny_support  trusted
-dcw_03   UNKNOWN     cell division protein FtsL    0.77        0.65             0.95
+gene_id  annotation  prediction                   confidence  confidence_raw  synteny_support  trusted
+dcw_03   UNKNOWN     cell division protein FtsL    0.77        0.91            0.65             0.95
 ```
+
+(Only the hidden gene is shown here; `demo.synnotate.tsv` has one row for each of the 13 genes.)
 
 `confidence` is a **calibrated expected accuracy** (a 0.95 means ~95% of such calls are right), and
 `trusted` flags the strictest accuracy tier — `0.99`, `0.95`, or blank — that the call meets from
@@ -99,7 +118,9 @@ that happens depends on your input:
   Nothing else to install.
 - **A genome sequence only** — Synnotate first names the genes with
   [eggNOG-mapper](https://github.com/eggnogdb/eggnog-mapper) (install it separately, below).
-- **A phage** — Synnotate uses [Pharokka](https://github.com/gbouras13/pharokka).
+- **A phage** — Synnotate uses [Pharokka](https://github.com/gbouras13/pharokka) to call the genes
+  and assign PHROG families (install it separately, below). Phage mode uses Pharokka's own gene
+  calls, so a `--gff` is ignored unless you also pass `--annotations`.
 - **Your own names** — give Synnotate a simple `gene_id<TAB>function` table with `--annotations`.
 
 To use the sequence-only path, install eggNOG-mapper once:
@@ -107,6 +128,14 @@ To use the sequence-only path, install eggNOG-mapper once:
 ```bash
 mamba install -c bioconda eggnog-mapper
 download_eggnog_data.py
+```
+
+To annotate phages, install Pharokka and its databases once (see the
+[Pharokka docs](https://github.com/gbouras13/pharokka) for database options):
+
+```bash
+mamba install -c bioconda pharokka
+install_databases.py -o pharokka_db
 ```
 
 ## Your results
@@ -143,4 +172,5 @@ Add `--gff-out result.gff` to also get an annotated GFF you can load into a geno
 
 ## Citation & license
 
-Paper in preparation. Released under the MIT license — see [LICENSE](LICENSE).
+If you use Synnotate, please cite the paper (Pacific Symposium on Biocomputing 2027), linked at the
+top of this page. Released under the MIT license — see [LICENSE](LICENSE).
