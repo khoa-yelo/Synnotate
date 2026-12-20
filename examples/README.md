@@ -37,7 +37,7 @@ dcw_03   UNKNOWN     cell division protein FtsL    0.77        0.91            0
 and `trusted=0.95` means the call clears the 95%-expected-accuracy trusted region (confidence ×
 synteny).
 
-`driving_neighbours` shows why: `-1 RsmH`, `+1 FtsI`, `+2 MurF` — the conserved `dcw` context. This
+`driving_neighbours` shows why: `-1` RsmH, `+1` FtsI, `-2` MraZ — the conserved `dcw` context. This
 is the core capability in miniature: a gene with **no usable product name** is annotated from
 **where it sits**, corroborated by synteny, with an explicit per-neighbour attribution.
 

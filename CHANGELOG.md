@@ -22,8 +22,11 @@ Fixes found by installing and running Synnotate from scratch as a new user.
 - Silenced PyTorch's "nested tensors are in prototype stage" warning (same numbers).
 - `pyproject.toml` uses the SPDX `license = "MIT"` form. The old table form is deprecated, and
   setuptools stops building it after 2027-02-18.
-- README: install-size, memory, and time requirements; Pharokka install instructions; demo described
-  correctly (dcw cluster, not ribosomal proteins); expected-output tables match.
+- README rewritten in a standard reference layout (Install / Quick start / Usage / Output / Options /
+  Hardware / Citation), with full output-column and option tables, measured bundle sizes, download
+  times, runtime and memory, Pharokka install instructions, and the demo described correctly (the
+  *dcw* cluster, not ribosomal proteins). The documented driving neighbours of the example now match
+  what the tool prints (`-1` RsmH, `+1` FtsI, `-2` MraZ).
 
 ## 0.2.0 (2026-08-02)
 
