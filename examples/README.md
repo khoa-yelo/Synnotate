@@ -14,8 +14,9 @@ GFF-product-matching backend (`--backend gff`).
 
 ## Run
 
-The `--interpret` run needs ~25 GB RAM and spends ~10–15 min loading the retrieval index (see
-"Disk, memory, and time" in the main README). Without `--interpret` it is much lighter.
+The `--interpret` run needs ~29 GB RAM to load the retrieval index (see "Disk, memory, and time" in
+the main README). Without `--interpret` the demo takes about a second and under 0.5 GB of RAM, and
+still recovers FtsL. It only drops the synteny and neighbour columns.
 
 ```bash
 synnotate setup    --type prokaryote --dir ./synnotate_db          # once (25.4 GB download)

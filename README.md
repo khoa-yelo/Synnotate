@@ -60,14 +60,15 @@ The prokaryote bundle is large because it includes the full retrieval index used
 
 | Bundle | Download | On disk | RAM for `--interpret` |
 |---|---|---|---|
-| `prokaryote` | 25.4 GB | 27 GB (plus ~25 GB free temporarily during setup) | ~25 GB |
+| `prokaryote` | 25.4 GB | 27 GB (plus ~25 GB free temporarily during setup) | ~29 GB |
 | `phage` | 0.5 GB | 0.6 GB | < 2 GB |
 
 Downloading the prokaryote bundle from Zenodo can take several hours (we measured about 3.7 h at
 ~2 MB/s), so start `synnotate setup` early, ideally on a machine that will keep running. With
-`--interpret`, loading the retrieval index takes about 10–15 minutes before the first prediction.
-After that, each additional gene is fast. On a laptop with less than ~32 GB RAM, leave out
-`--interpret`.
+`--interpret`, Synnotate first loads the 27 GB retrieval index into memory. On our cluster that took
+from about 30 seconds to 15 minutes, depending on disk speed. After that, each additional gene is
+fast. Without `--interpret`, the demo runs in about a second using under 0.5 GB of RAM, so on a
+machine with less than 32 GB of RAM, leave out `--interpret`.
 
 ## Try it
 
