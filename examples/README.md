@@ -12,17 +12,19 @@ GFF-product-matching backend (`--backend gff`).
 - **`demo.fna`** — a matching contig (synthetic sequence; the `--gff` path reads coordinates, not
   bases).
 
+See [`phage/`](phage/README.md) for the equivalent example on a phage genome.
+
 ## Run
 
-The `--interpret` run needs ~29 GB RAM to load the retrieval index (see "Disk, memory, and time" in
-the main README). Without `--interpret` the demo takes about a second and under 0.5 GB of RAM, and
-still recovers FtsL. It only drops the synteny and neighbour columns.
-
 ```bash
-synnotate setup    --type prokaryote --dir ./synnotate_db          # once (25.4 GB download)
+synnotate setup    --type prokaryote --dir ./synnotate_db          # once, 25 GB download
 synnotate annotate examples/demo.fna --type prokaryote --bundle ./synnotate_db \
     --gff examples/demo.gff --backend gff --interpret --out demo
 ```
+
+The `--interpret` run needs about 30 GB of RAM to load the retrieval index (see "Hardware" in the
+main README). Dropping `--interpret` still recovers FtsL in about a second and under 1 GB of RAM; it
+only omits the synteny and neighbour columns.
 
 ## Expected result
 
@@ -33,14 +35,13 @@ gene_id  annotation  prediction                   confidence  confidence_raw  sy
 dcw_03   UNKNOWN     cell division protein FtsL    0.77        0.91            0.65             0.95
 ```
 
-`confidence` is the calibrated expected accuracy (raw softmax 0.91 → 0.77 after isotonic calibration),
-and `trusted=0.95` means the call clears the 95%-expected-accuracy trusted region (confidence ×
-synteny).
+`confidence` is the calibrated expected accuracy (raw softmax 0.91 → 0.77 after calibration), and
+`trusted=0.95` means the call clears the 95%-expected-accuracy trusted region.
 
 `driving_neighbours` shows why: `-1` RsmH, `+1` FtsI, `-2` MraZ — the conserved `dcw` context. This
 is the core capability in miniature: a gene with **no usable product name** is annotated from
 **where it sits**, corroborated by synteny, with an explicit per-neighbour attribution.
 
-The other 12 genes carry real product strings, which Synnotate matches onto its vocabulary to build
-the context (`named->vocab 12`). This example is synthetic (one contig, placeholder sequence); on
-real genomes give Synnotate a full assembly plus its GFF, or let it call genes itself.
+The other 12 genes carry product strings, which Synnotate matches onto its vocabulary to build the
+context (`named->vocab 12`). The contig here is synthetic; on a genome of your own, give Synnotate
+the assembly plus its GFF, or let it call genes itself.
