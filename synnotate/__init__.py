@@ -6,5 +6,5 @@ additive context transformer, and reports per-gene function predictions with sof
 a k=5 kNN+MSA synteny score, and exact per-neighbour attributions. Confidence is isotonic-calibrated
 (expected accuracy), and a trusted-region flag reports the strictest expected-accuracy threshold
 (95%/99%) each prediction meets from calibrated confidence x synteny support."""
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 from synnotate.model import ContextTransformerAdditive, sparsemax  # noqa: F401

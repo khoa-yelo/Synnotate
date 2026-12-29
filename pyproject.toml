@@ -1,14 +1,15 @@
 [build-system]
-requires = ["setuptools>=64", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "synnotate"
-version = "0.2.0"
+version = "0.2.1"
 description = "Synteny-transformer gene-function annotation from genomic context (phage & prokaryote)"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Khoa Hoang" }]
 urls = { Homepage = "https://github.com/khoa-yelo/Synnotate", Repository = "https://github.com/khoa-yelo/Synnotate" }
 dependencies = [
@@ -18,14 +19,16 @@ dependencies = [
     "pandas>=2.0",
     "pyarrow>=12",
     "biopython>=1.81",
+    "pyrodigal>=3.0",      # gene-calling (prokaryote) when no GFF is given
+    "pyrodigal-gv>=0.3",   # gene-calling (phage) when no GFF is given
 ]
 
 [project.optional-dependencies]
-# gene-calling is in-process (pyrodigal / pyrodigal-gv). Neighbour-annotation backends are external
+# gene-calling is in-process (pyrodigal / pyrodigal-gv, core deps). Neighbour-annotation backends are external
 # CLIs invoked as subprocesses only when used: eggNOG-mapper (prokaryote, `--backend eggnog`) and
 # Pharokka (phage). Neither is required for `--backend gff` (GFF product-string matching) or
 # `--annotations`. Install eggNOG-mapper via `mamba install -c bioconda eggnog-mapper`.
-genecall = ["pyrodigal>=3.0"]
+genecall = []          # kept for backward compatibility; gene-callers are now core deps
 dev = ["pytest>=7"]
 
 [project.scripts]

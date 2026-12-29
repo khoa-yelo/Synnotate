@@ -36,7 +36,9 @@ class ContextTransformerAdditive(nn.Module):
         self.seg = nn.Embedding(n_seg, dim)
         layer = nn.TransformerEncoderLayer(d_model=dim, nhead=n_heads, dim_feedforward=ffn,
                                            dropout=dropout, batch_first=True, activation="gelu")
-        self.encoder = nn.TransformerEncoder(layer, num_layers=n_layers)
+        # enable_nested_tensor=False: same numbers, but silences torch's "nested tensors are in
+        # prototype stage" UserWarning that otherwise prints on every run.
+        self.encoder = nn.TransformerEncoder(layer, num_layers=n_layers, enable_nested_tensor=False)
         self.norm = nn.LayerNorm(dim)
         self.q_proj = nn.Linear(dim, dim)
         self.k_proj = nn.Linear(dim, dim)

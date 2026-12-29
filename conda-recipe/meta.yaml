@@ -1,5 +1,5 @@
 {% set name = "synnotate" %}
-{% set version = "0.2.0" %}
+{% set version = "0.2.1" %}
 
 package:
   name: {{ name }}
@@ -7,7 +7,7 @@ package:
 
 source:
   url: https://pypi.io/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
-  sha256: 8cf427f4c77a9056ad9d3798ac0865f1bc840694ff72a11559bea8b4512374ca
+  sha256: UPDATE_AFTER_PYPI_UPLOAD   # sha256 of the 0.2.1 sdist
 
 build:
   noarch: python
@@ -20,7 +20,7 @@ requirements:
   host:
     - python >=3.10
     - pip
-    - setuptools >=64
+    - setuptools >=77
   run:
     - python >=3.10
     - numpy >=1.24
@@ -30,6 +30,7 @@ requirements:
     - pyarrow >=12
     - biopython >=1.81
     - pyrodigal >=3.0
+    - pyrodigal-gv >=0.3
 
 test:
   imports:

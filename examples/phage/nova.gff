@@ -1,0 +1,67 @@
+##gff-version 3
+QB392030.1	pharokka	CDS	1	573	.	+	0	ID=MPRFOYGM_CDS_0001;product=terminase
+QB392030.1	pharokka	CDS	573	1958	.	+	0	ID=MPRFOYGM_CDS_0002;product=terminase large subunit
+QB392030.1	pharokka	CDS	1970	3490	.	+	0	ID=MPRFOYGM_CDS_0003;product=portal protein
+QB392030.1	pharokka	CDS	3474	4577	.	+	0	ID=MPRFOYGM_CDS_0004;product=head morphogenesis
+QB392030.1	pharokka	CDS	4628	5011	.	+	0	ID=MPRFOYGM_CDS_0005;product=Rz-like spanin
+QB392030.1	pharokka	CDS	5619	6644	.	+	0	ID=MPRFOYGM_CDS_0007;product=head scaffolding protein
+QB392030.1	pharokka	CDS	5791	5027	.	-	0	ID=MPRFOYGM_CDS_0006;product=hypothetical protein
+QB392030.1	pharokka	CDS	6742	7836	.	+	0	ID=MPRFOYGM_CDS_0008;product=major head protein
+QB392030.1	pharokka	CDS	7853	8395	.	+	0	ID=MPRFOYGM_CDS_0009;product=head-tail adaptor Ad1
+QB392030.1	pharokka	CDS	8397	8516	.	+	0	ID=MPRFOYGM_CDS_0010;product=hypothetical protein
+QB392030.1	pharokka	CDS	8503	8856	.	+	0	ID=MPRFOYGM_CDS_0011;product=head closure Hc1
+QB392030.1	pharokka	CDS	8948	9451	.	+	0	ID=MPRFOYGM_CDS_0012;product=tail completion or Neck1 protein
+QB392030.1	pharokka	CDS	9451	9873	.	+	0	ID=MPRFOYGM_CDS_0013;product=tail terminator
+QB392030.1	pharokka	CDS	9934	10659	.	+	0	ID=MPRFOYGM_CDS_0014;product=major tail protein
+QB392030.1	pharokka	CDS	10729	11091	.	+	0	ID=MPRFOYGM_CDS_0015;product=tail length tape measure protein
+QB392030.1	pharokka	CDS	11260	11358	.	+	0	ID=MPRFOYGM_CDS_0016;product=hypothetical protein
+QB392030.1	pharokka	CDS	11377	11529	.	+	0	ID=MPRFOYGM_CDS_0017;product=hypothetical protein
+QB392030.1	pharokka	CDS	11529	11726	.	+	0	ID=MPRFOYGM_CDS_0018;product=hypothetical protein
+QB392030.1	pharokka	CDS	11790	14432	.	+	0	ID=MPRFOYGM_CDS_0019;product=tail length tape measure protein
+QB392030.1	pharokka	CDS	14469	15068	.	+	0	ID=MPRFOYGM_CDS_0020;product=minor tail protein
+QB392030.1	pharokka	CDS	15065	15853	.	+	0	ID=MPRFOYGM_CDS_0021;product=minor tail protein
+QB392030.1	pharokka	CDS	15856	16596	.	+	0	ID=MPRFOYGM_CDS_0022;product=minor tail protein
+QB392030.1	pharokka	CDS	16587	17204	.	+	0	ID=MPRFOYGM_CDS_0023;product=tail assembly protein
+QB392030.1	pharokka	CDS	17201	20620	.	+	0	ID=MPRFOYGM_CDS_0024;product=central tail fiber J
+QB392030.1	pharokka	CDS	20658	20960	.	+	0	ID=MPRFOYGM_CDS_0025;product=outer membrane protein
+QB392030.1	pharokka	CDS	20963	21634	.	+	0	ID=MPRFOYGM_CDS_0026;product=membrane associated protein
+QB392030.1	pharokka	CDS	21676	21861	.	+	0	ID=MPRFOYGM_CDS_0027;product=hypothetical protein
+QB392030.1	pharokka	CDS	21951	23774	.	+	0	ID=MPRFOYGM_CDS_0028;product=tail fiber protein
+QB392030.1	pharokka	CDS	24377	23802	.	-	0	ID=MPRFOYGM_CDS_0029;product=hypothetical protein
+QB392030.1	pharokka	CDS	24935	24420	.	-	0	ID=MPRFOYGM_CDS_0030;product=hypothetical protein
+QB392030.1	pharokka	CDS	25510	25040	.	-	0	ID=MPRFOYGM_CDS_0031;product=polynucleotide kinase
+QB392030.1	pharokka	CDS	25686	25507	.	-	0	ID=MPRFOYGM_CDS_0032;product=hypothetical protein
+QB392030.1	pharokka	CDS	26197	25712	.	-	0	ID=MPRFOYGM_CDS_0033;product=DNA methyltransferase
+QB392030.1	pharokka	CDS	26642	26184	.	-	0	ID=MPRFOYGM_CDS_0034;product=DNA ligase
+QB392030.1	pharokka	CDS	26885	26643	.	-	0	ID=MPRFOYGM_CDS_0035;product=hypothetical protein
+QB392030.1	pharokka	CDS	27290	26967	.	-	0	ID=MPRFOYGM_CDS_0036;product=HNH endonuclease
+QB392030.1	pharokka	CDS	27997	27287	.	-	0	ID=MPRFOYGM_CDS_0037;product=DNA methyltransferase
+QB392030.1	pharokka	CDS	29418	27994	.	-	0	ID=MPRFOYGM_CDS_0038;product=DNA helicase
+QB392030.1	pharokka	CDS	29641	29423	.	-	0	ID=MPRFOYGM_CDS_0039;product=hypothetical protein
+QB392030.1	pharokka	CDS	29858	29685	.	-	0	ID=MPRFOYGM_CDS_0040;product=Lar-like restriction alleviation protein
+QB392030.1	pharokka	CDS	30177	29899	.	-	0	ID=MPRFOYGM_CDS_0041;product=endonuclease
+QB392030.1	pharokka	CDS	32468	30177	.	-	0	ID=MPRFOYGM_CDS_0042;product=DNA polymerase
+QB392030.1	pharokka	CDS	32746	32465	.	-	0	ID=MPRFOYGM_CDS_0043;product=hypothetical protein
+QB392030.1	pharokka	CDS	33494	32694	.	-	0	ID=MPRFOYGM_CDS_0044;product=Gp2.5-like ssDNA binding protein and ssDNA annealing protein
+QB392030.1	pharokka	CDS	33812	33570	.	-	0	ID=MPRFOYGM_CDS_0045;product=hypothetical protein
+QB392030.1	pharokka	CDS	35235	33805	.	-	0	ID=MPRFOYGM_CDS_0046;product=exonuclease
+QB392030.1	pharokka	CDS	35423	35235	.	-	0	ID=MPRFOYGM_CDS_0047;product=hypothetical protein
+QB392030.1	pharokka	CDS	35675	35424	.	-	0	ID=MPRFOYGM_CDS_0048;product=hypothetical protein
+QB392030.1	pharokka	CDS	36416	35724	.	-	0	ID=MPRFOYGM_CDS_0049;product=hypothetical protein
+QB392030.1	pharokka	CDS	36616	36506	.	-	0	ID=MPRFOYGM_CDS_0050;product=hypothetical protein
+QB392030.1	pharokka	CDS	36638	36967	.	+	0	ID=MPRFOYGM_CDS_0051;product=transposase
+QB392030.1	pharokka	CDS	36978	39242	.	+	0	ID=MPRFOYGM_CDS_0052;product=replicative helicase-primase
+QB392030.1	pharokka	CDS	39246	39632	.	+	0	ID=MPRFOYGM_CDS_0053;product=hypothetical protein
+QB392030.1	pharokka	CDS	39593	39727	.	+	0	ID=MPRFOYGM_CDS_0054;product=hypothetical protein
+QB392030.1	pharokka	CDS	39724	40029	.	+	0	ID=MPRFOYGM_CDS_0055;product=hypothetical protein
+QB392030.1	pharokka	CDS	40039	40308	.	+	0	ID=MPRFOYGM_CDS_0056;product=hypothetical protein
+QB392030.1	pharokka	CDS	40305	40469	.	+	0	ID=MPRFOYGM_CDS_0057;product=hypothetical protein
+QB392030.1	pharokka	CDS	40466	41020	.	+	0	ID=MPRFOYGM_CDS_0058;product=hypothetical protein
+QB392030.1	pharokka	CDS	41017	41157	.	+	0	ID=MPRFOYGM_CDS_0059;product=hypothetical protein
+QB392030.1	pharokka	CDS	41142	41429	.	+	0	ID=MPRFOYGM_CDS_0060;product=hypothetical protein
+QB392030.1	pharokka	CDS	41482	41772	.	+	0	ID=MPRFOYGM_CDS_0061;product=holin
+QB392030.1	pharokka	CDS	41769	42014	.	+	0	ID=MPRFOYGM_CDS_0062;product=holin
+QB392030.1	pharokka	CDS	42001	42492	.	+	0	ID=MPRFOYGM_CDS_0063;product=endolysin
+QB392030.1	pharokka	CDS	42509	42916	.	+	0	ID=MPRFOYGM_CDS_0064;product=hypothetical protein
+QB392030.1	pharokka	CDS	42916	43071	.	+	0	ID=MPRFOYGM_CDS_0065;product=hypothetical protein
+QB392030.1	pharokka	CDS	43035	44177	.	+	0	ID=MPRFOYGM_CDS_0066;product=DNA repair exonuclease

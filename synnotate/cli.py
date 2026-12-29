@@ -3,6 +3,9 @@
   synnotate annotate genome.fasta --type {phage|prokaryote} [--gff G] \
                      [--annotations A.tsv] [--interpret] [--k 5] [--out prefix]
   synnotate setup   --type {phage|prokaryote} [--dir DIR]     # fetch the interpretation bundle
+  synnotate map-annotations in.gff --type {phage|prokaryote} [--out prefix]
+                                                              # how well does my GFF map onto the
+                                                              # label vocabulary, and what is lost?
   synnotate --version
 """
 from __future__ import annotations
@@ -27,7 +30,9 @@ def cmd_annotate(a):
     genes, rows = pipeline.run(a.fasta, bundle, gff=a.gff, annotations=a.annotations,
                                interpret=a.interpret, k=a.k, device=device,
                                workdir=a.out + "_work", threads=a.threads,
-                               phage=(organism == "phage"), backend=a.backend)
+                               phage=(organism == "phage"), backend=a.backend,
+                               accept=a.accept, fuzzy_threshold=a.fuzzy_threshold,
+                               pharokka_db=a.pharokka_db, eggnog_db=a.eggnog_db)
     tsv = a.out + ".synnotate.tsv"
     cols = ["gene_id", "contig", "start", "end", "strand", "annotation", "prediction",
             "confidence", "confidence_raw", "category", "top5"]
@@ -41,6 +46,122 @@ def cmd_annotate(a):
     print(f"[synnotate] {len(rows)} genes | {n_dark} hypothetical | -> {tsv}")
     if a.gff_out:
         _write_gff(rows, a.gff_out); print(f"[synnotate] annotated GFF -> {a.gff_out}")
+
+
+def _annotation_records(a):
+    """Collect (gene_id, annotation, attrs) records from the positional input and/or --gff /
+    --annotations. When a gene appears in several sources they are merged (GFF attributes win,
+    an empty product is filled from the TSV), so a bare TSV can top up an unannotated GFF."""
+    from synnotate import vocabmap
+    srcs = [(a.gff, "gff"), (a.annotations, "tsv")]
+    srcs = [(p, k) for p, k in srcs if p]
+    if a.input and all(a.input != p for p, _ in srcs):
+        srcs.append((a.input, None))
+    if not srcs:
+        sys.exit("map-annotations: give a GFF/TSV as the argument, or --gff / --annotations")
+    merged, order = {}, []
+    for path, kind in srcs:
+        if not os.path.exists(path):
+            sys.exit(f"map-annotations: no such file: {path}")
+        for r in vocabmap.read_records(path, kind):
+            gid = r["gene_id"]
+            if gid not in merged:
+                merged[gid] = r; order.append(gid)
+            else:
+                m = merged[gid]
+                m["annotation"] = m["annotation"] or r["annotation"]
+                m["attrs"] = {**(r.get("attrs") or {}), **(m.get("attrs") or {})}
+    return [merged[g] for g in order]
+
+
+def _coverage_report(summary, index, organism, bdir):
+    """Human-readable coverage report: where every gene landed, how much context the model will
+    actually see, and exactly what --accept would change (nothing, by default)."""
+    from synnotate import vocabmap
+    n = max(summary["n_genes"], 1)
+    applied = set(summary["applied_tiers"])
+    out = [f"[synnotate] map-annotations: {summary['n_genes']:,} genes | {organism} bundle {bdir} "
+           f"({len(index['labels']):,} labels)", "",
+           "  tier         genes        %   applied", "  " + "-" * 44]
+    note = {"exact": "refseq_map / is a label", "canonical": "naming.canonical token set",
+            "identifier": "KO/Pfam/PHROG/EC/COG -> family_map",
+            "gene_symbol": "gene=/Name= symbol", "fuzzy": f"token similarity >= {summary['fuzzy_threshold']}",
+            "other": "named, off-vocabulary -> OTHER", "unknown": "no usable name -> UNKNOWN (dark)"}
+    for t in vocabmap.TIERS + vocabmap.UNMATCHED_TIERS:
+        c = summary["tiers"].get(t, 0)
+        mark = ("yes" if t in applied else "no ") if t in vocabmap.TIERS else "-  "
+        out.append(f"  {t:<11} {c:>7,} {100.0*c/n:>7.1f}%   {mark}  ({note[t]})")
+    out += ["", f"  context the model will see: {summary['n_mapped']:,}/{summary['n_genes']:,} genes "
+                f"({summary['pct_mapped']:.1f}%) carry a vocabulary label",
+            f"  OTHER (named, off-vocabulary) {summary['pct_other']:.1f}%  |  "
+            f"UNKNOWN (dark) {summary['pct_dark']:.1f}%", ""]
+    out.append(f"  only the STRICT tiers ({', '.join(vocabmap.STRICT_TIERS)}) are applied by default —"
+               " they are the\n  rule the model was trained under. gene_symbol and fuzzy are"
+               " SUGGESTIONS, reported but not used.")
+    for t in vocabmap.SUGGEST_TIERS:
+        g = summary["would_add"].get(t, 0)
+        if g:
+            out.append(f"    --accept {t:<12} would add {g:,} gene{'s' if g != 1 else ''} "
+                       f"(+{100.0*g/n:.1f}% context)")
+    if summary["accept"] != "strict":
+        out.append(f"  --accept {summary['accept']}: suggestion tiers up to '{summary['accept']}'"
+                   " WERE applied in the files below.")
+    # Named-but-unmatched strings that DO have a candidate below the threshold are the ones worth a
+    # human eye: auto-apply will never touch them, but the suggestion is often right (a user GFF
+    # saying "major capsid protein" against a vocabulary that says "major head protein" scores 0.33).
+    near = sum(u["count"] for u in summary["unmapped"]
+               if u["status"] == "other" and u.get("suggestions"))
+    if near:
+        out.append(f"  {near:,} named gene{'s' if near != 1 else ''} did not match but HAVE a"
+                   f" candidate scoring below the {summary['fuzzy_threshold']:.2f} threshold.\n"
+                   "  Review them in the .unmapped.tsv, edit the `label` column of the .mapping.tsv,"
+                   " and re-run\n  `synnotate annotate ... --annotations <that file>`. Lowering"
+                   " --fuzzy-threshold applies them in bulk,\n  which is faster but unreviewed.")
+    return "\n".join(out)
+
+
+def _write_mapping(path, assignments):
+    cols = ["gene_id", "annotation", "label", "tier", "score", "suggested_label"]
+    with open(path, "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=cols, extrasaction="ignore", delimiter="\t")
+        w.writeheader(); w.writerows(assignments)
+
+
+def _write_unmapped(path, summary, top_k):
+    cols = ["annotation", "count", "status", "suggested_label", "score", "other_suggestions"]
+    with open(path, "w", newline="") as fh:
+        w = csv.writer(fh, delimiter="\t"); w.writerow(cols)
+        for u in summary["unmapped"]:
+            sug = u["suggestions"][:top_k]
+            top = sug[0] if sug else ("", 0.0)
+            w.writerow([u["annotation"], u["count"], u["status"], top[0],
+                        f"{float(top[1]):.3f}" if sug else "",
+                        ";".join(f"{l}|{s:.3f}" for l, s in sug[1:])])
+
+
+def cmd_map_annotations(a):
+    """Score a user's annotations against the bundle vocabulary and write a mapping the user can
+    curate and feed back into `synnotate annotate --annotations`."""
+    from synnotate.bundle import Bundle
+    from synnotate import vocabmap
+    organism = "phage" if a.type == "phage" else "prokaryote"
+    bdir = a.bundle or _default_bundle_dir(organism)
+    if not os.path.isdir(bdir):
+        sys.exit(f"bundle not found at {bdir} — run `synnotate setup --type {a.type}` first")
+    records = _annotation_records(a)
+    if not records:
+        sys.exit("map-annotations: no CDS/annotation records found in the input")
+    index = vocabmap.build_index(Bundle(bdir))
+    assignments, summary = vocabmap.map_records(records, index, accept=a.accept,
+                                                fuzzy_threshold=a.fuzzy_threshold, top_k=a.top_k)
+    print(_coverage_report(summary, index, organism, bdir))
+    mapping, unmapped = a.out + ".mapping.tsv", a.out + ".unmapped.tsv"
+    _write_mapping(mapping, assignments)
+    _write_unmapped(unmapped, summary, a.top_k)
+    print(f"\n[synnotate] wrote {mapping} ({len(assignments):,} genes; feed it back with "
+          f"`synnotate annotate ... --annotations {mapping}`)")
+    print(f"[synnotate] wrote {unmapped} ({len(summary['unmapped']):,} distinct unmatched strings "
+          f"with up to {a.top_k} suggestions each — curate the `label` column of the mapping)")
 
 
 def _write_gff(rows, path):
@@ -217,6 +338,7 @@ def cmd_setup(a):
 
 def main(argv=None):
     from synnotate import __version__
+    from synnotate.vocabmap import ACCEPT_LEVELS, DEFAULT_FUZZY_THRESHOLD
     ap = argparse.ArgumentParser(prog="synnotate", description="Synteny-transformer gene annotation")
     ap.add_argument("--version", action="version", version=f"synnotate {__version__}")
     sub = ap.add_subparsers(dest="cmd")
@@ -236,8 +358,36 @@ def main(argv=None):
     an.add_argument("--gff-out", help="also write an annotated GFF here")
     an.add_argument("--bundle", help="bundle directory (default ~/.synnotate/bundle/<organism>)")
     an.add_argument("--threads", type=int, default=16)
+    an.add_argument("--pharokka-db", help="Pharokka database directory (phage); the directory given "
+                                          "to `pharokka install -o`. Default: $PHAROKKA_DB, else "
+                                          "Pharokka's own default location")
+    an.add_argument("--eggnog-db", help="eggNOG-mapper data directory. Default: $EGGNOG_DATA_DIR, "
+                                        "else eggNOG-mapper's own default location")
     an.add_argument("--device", default="auto", choices=["auto", "cpu", "cuda"])
+    an.add_argument("--accept", choices=list(ACCEPT_LEVELS), default="strict",
+                    help="which `map-annotations` tiers may label a neighbour: 'strict' (default, "
+                         "exact/canonical/identifier — the rule the model was trained under), "
+                         "'gene_symbol' or 'fuzzy' also apply the relaxed tiers")
+    an.add_argument("--fuzzy-threshold", type=float, default=DEFAULT_FUZZY_THRESHOLD,
+                    help="token-set similarity required by the fuzzy tier (with --accept fuzzy)")
     an.set_defaults(func=cmd_annotate)
+
+    mp = sub.add_parser("map-annotations",
+                        help="report how well a GFF/TSV's annotations map onto the bundle "
+                             "vocabulary and write a curatable mapping")
+    mp.add_argument("input", nargs="?", help="GFF3 or gene_id<TAB>annotation TSV (type is sniffed)")
+    mp.add_argument("--type", required=True, choices=["phage", "prokaryote"])
+    mp.add_argument("--bundle", help="bundle directory (default ~/.synnotate/bundle/<organism>)")
+    mp.add_argument("--gff", help="read annotations from this GFF3 (product=, gene=, db_xref=, ...)")
+    mp.add_argument("--annotations", help="read annotations from this gene_id<TAB>annotation TSV")
+    mp.add_argument("--out", default="synnotate_map", help="output prefix (default synnotate_map)")
+    mp.add_argument("--fuzzy-threshold", type=float, default=DEFAULT_FUZZY_THRESHOLD,
+                    help="token-set similarity required by the fuzzy tier (default %(default)s)")
+    mp.add_argument("--accept", choices=list(ACCEPT_LEVELS), default="strict",
+                    help="which tiers are APPLIED in the mapping; the relaxed ones are reported "
+                         "either way (default: strict)")
+    mp.add_argument("--top-k", type=int, default=3, help="suggestions per unmatched string")
+    mp.set_defaults(func=cmd_map_annotations)
 
     st = sub.add_parser("setup", help="download/install the interpretation bundle (models+index)")
     st.add_argument("--type", required=True, choices=["phage", "prokaryote"])
