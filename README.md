@@ -59,25 +59,31 @@ skips a bundle that is already installed.
 
 ## Quick start
 
-`examples/` holds a 21-gene window of the *Porticoccus* sp. Uisw_050_02 chromosome (RefSeq
-GCF_047729555.1) with RefSeq's own annotations. One gene in it, `cds-WP_415390934.1`, has no usable
-product name: RefSeq calls it a *glutathione S-transferase N-terminal domain-containing protein*, a
-fold rather than a function. Synnotate names it from its neighbours.
+`examples/` holds a complete bacterial genome: the *Porticoccus* sp. Uisw_050_02 chromosome (RefSeq
+GCF_047729555.1, 1,438,344 bp) with RefSeq's own annotation, gzipped exactly as NCBI serves it. It
+has 1,363 CDS, of which **208 have no usable product name** — the dark genes Synnotate is for.
 
 ```bash
-synnotate annotate examples/demo.fna --type prokaryote --bundle ./synnotate_db \
-    --gff examples/demo.gff --backend gff --interpret --out demo
+synnotate annotate examples/demo.fna.gz --type prokaryote --bundle ./synnotate_db \
+    --gff examples/demo.gff.gz --backend gff --out demo
 ```
 
+That annotates the whole genome in **4 seconds and 1.4 GB of RAM**. The most confident of the 208
+dark genes is `cds-WP_415390934.1`, which RefSeq names only as a *glutathione S-transferase
+N-terminal domain-containing protein* — a fold rather than a function:
+
 ```
-gene_id             annotation  prediction                        confidence  confidence_raw  synteny_support  trusted
-cds-WP_415390934.1  UNKNOWN     stringent starvation protein SspA  0.9992      1.00            0.78             0.99
+gene_id             annotation  prediction                        confidence  confidence_raw
+cds-WP_415390934.1  UNKNOWN     stringent starvation protein SspA  0.9992      1.00
 ```
 
-The call is driven by the gene immediately downstream, SspB (`ClpXP protease specificity-enhancing
-factor`): *sspA* and *sspB* lie in one operon, and SspA itself has a glutathione-S-transferase fold,
-so the prediction both fits the context and agrees with the domain RefSeq detected. Only the target
-row is shown here; `demo.synnotate.tsv` has one row per gene.
+Adding `--interpret` corroborates the call with synteny and says which neighbours carried it: the
+gene immediately downstream is SspB (`ClpXP protease specificity-enhancing factor`), and *sspA* and
+*sspB* lie in one operon. SspA itself has a glutathione-S-transferase fold, so the prediction fits
+the context and agrees with the domain RefSeq detected. That run is much heavier — see
+[Hardware](#hardware).
+
+Only the target row is shown here; `demo.synnotate.tsv` has one row per gene, all 1,363 of them.
 
 [`examples/README.md`](examples/README.md) walks through this and a phage example, where a gene with
 no PHROG hit at all is called as a superinfection-exclusion protein.
@@ -205,12 +211,16 @@ exports the annotation-to-vocabulary mapping; see [docs/mapping.md](docs/mapping
 
 ## Hardware
 
-Plain `annotate` is light: a second and well under 1 GB of RAM for a small genome. `--interpret`
-loads the full retrieval index, which needs about **30 GB of RAM** with the prokaryote bundle and
-takes from half a minute to several minutes depending on disk. On a machine with less than 32 GB,
-omit `--interpret`. The index load is paid once per invocation, so annotate a whole genome in one
-call rather than gene by gene. The phage bundle needs under 2 GB either way. CUDA is used
-automatically when available (`--device`).
+Plain `annotate` is light. The 1.4 Mb, 1,363-CDS bacterial genome in `examples/` takes **4 s and
+1.4 GB of RAM**.
+
+`--interpret` is a different proposition: it loads the full prokaryote retrieval index, then scores
+synteny for every gene. On the same genome it takes **17 minutes and 28 GB of RAM**, against 4 seconds and
+1.4 GB without it — so run the fast pass first and reach for `--interpret` when you want evidence
+for particular genes. On a machine with less than 32 GB, omit `--interpret`. The
+index load is paid once per invocation, so annotate a whole genome in one call rather than gene by
+gene. The phage bundle is small and needs under 2 GB either way. CUDA is used automatically when
+available (`--device`).
 
 ## Citation & license
 

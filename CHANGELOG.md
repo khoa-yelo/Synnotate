@@ -41,14 +41,19 @@ Fixes found by installing and running Synnotate from scratch as a new user.
 - `read_gff` now keeps all GFF attributes on `Gene.extra` (previously only `product=` survived), so
   `gene=`, `db_xref=`, `eC_number=` and `inference=` are available to the identifier tiers.
 - **Examples rebuilt around genes the source annotation genuinely failed to name**, instead of a
-  known gene blanked to manufacture a recovery. The bacterial example is now a 21-gene window of the
-  *Porticoccus* sp. Uisw_050_02 chromosome (RefSeq GCF_047729555.1); its target is annotated only as
-  a "glutathione S-transferase N-terminal domain-containing protein" and is called as stringent
-  starvation protein SspA (0.9992 / synteny 0.78 / trusted 0.99), driven by the adjacent SspB. A new
-  phage example adds *Escherichia* phage Nova (GenBank QB392030.1, 44.3 kb, 66 CDS, deposited after
-  the training corpus), of whose genes 27 have no PHROG hit; the most confident is called as a Cor
-  superinfection exclusion protein (0.9884 / trusted 0.95). Both ship annotations, so they run with
-  no external tool, and both example walkthroughs now live in a single `examples/README.md`.
+  known gene blanked to manufacture a recovery, and **both examples are now complete genomes rather
+  than excerpts**. The bacterial example is the whole *Porticoccus* sp. Uisw_050_02 chromosome
+  (RefSeq GCF_047729555.1, `NZ_CP159825.1`, 1,438,344 bp, 1,363 CDS), shipped as `examples/demo.fna.gz`
+  and `examples/demo.gff.gz` — the files NCBI serves, gzipped and otherwise unmodified (563 KB
+  together; `genecall._open` already read `.gz` for both FASTA and GFF). It replaces a 21-gene window
+  with shifted coordinates and a renamed contig. 208 of the 1,363 CDS (15.3%) reach the model as
+  dark, and the walkthrough's target — annotated only as a "glutathione S-transferase N-terminal
+  domain-containing protein" — is the most confident of all 208, called as stringent starvation
+  protein SspA (0.9992 / synteny 0.78 / trusted 0.99). The phage example, *Escherichia* phage Nova (GenBank QB392030.1, 44.3 kb,
+  66 CDS, deposited after the training corpus), was already a complete genome and is unchanged: of
+  its genes 27 have no PHROG hit, and the most confident is called as a Cor superinfection exclusion
+  protein (0.9884 / synteny 0.71 / trusted 0.95). Both ship annotations, so they run with no external
+  tool, and both walkthroughs live in a single `examples/README.md`.
 - Pharokka install documented with an `mmseqs2` pin: Pharokka 1.10.1 recognizes MMseqs2 13–18 and
   bioconda currently resolves to v20, which aborts every run with an `UnboundLocalError`.
 - README rewritten in a standard reference layout (Install / Quick start / Usage / Output / Options /
